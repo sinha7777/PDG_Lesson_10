@@ -83,6 +83,51 @@ def read_next_question():
     question_index += 1
     return questions.pop(0).split("|")
 
+def on_mouse_down(pos):
+    index = 1
+    for box in answer_boxes:
+        if box.collidepoint(pos):
+            if index is int(question[5]):
+                correct_answer()
+            else:
+                game_over()
+        index += 1
+    if skip_box.collidepoint(pos):
+        skip_question()
+
+def game_over():
+    global question , time_left , is_game_over
+    message = f"Game over!\nYou got [score] question correct!"
+    question = [message ,"-","-","-","-","5"]
+    is_game_over = True
+    time_left = 0
+
+def correct_answer():
+    global score , question , time_left , questions
+    score += 1
+    if questions:
+        questions = read_next_question()
+        time_left = 10
+    else:
+        game_over()
+
+def skip_question():
+    global question , time_left
+    if questions and not is_game_over:
+        question = read_next_question()
+        time_left = 10
+    else:
+        game_over()
+
+def update_time_left():
+    global time_left
+    if time_left:
+        time_left = time_left - 1
+    else:
+        game_over()
+
+clock.schedule_interval(update_time_left,1)            
+
 read_question_file()
 question = read_next_question()
 
